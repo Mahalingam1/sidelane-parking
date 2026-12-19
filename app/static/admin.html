@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ParkSaathi Nagpur — Admin Dashboard</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body data-page="admin">
+  <a class="skip-link" href="#main-content">Skip to dashboard</a>
+
+  <header class="admin-header" role="banner">
+    <div>
+      <h1>
+        ParkSaathi Nagpur
+        <span class="badge badge-placeholder">DEMO DATA</span>
+      </h1>
+      <p>Side-lane parking status &amp; pilot impact dashboard — Sitabuldi • Dharampeth • Sadar</p>
+    </div>
+
+    <div class="admin-actions">
+      <div class="a11y-bar" role="group" aria-label="Accessibility display options">
+        <button id="toggle-text-size" class="a11y-btn" type="button" aria-pressed="false" title="Toggle larger text">A+</button>
+        <button id="toggle-contrast" class="a11y-btn" type="button" aria-pressed="false" title="Toggle high contrast">◐</button>
+      </div>
+      <button id="simulate-btn" class="btn btn-amber" type="button">⚡ Simulate demo traffic</button>
+      <button id="refresh-btn" class="btn btn-ghost" type="button">↻ Refresh</button>
+      <a class="btn btn-light" href="/chat">💬 Chat Simulator</a>
+    </div>
+  </header>
+
+  <main class="admin-container" id="main-content">
+    <div class="notice-bar" role="note">
+      <span>
+        <strong>Placeholder notice:</strong> All seeded lane coordinates &amp; capacities are approximate placeholders (<code>verified=false</code>). Verify on ground with NMC / Nagpur Traffic Police before live use.
+      </span>
+      <span id="sim-badge" class="badge badge-sim" style="display:none;">Includes SIMULATED demo traffic</span>
+    </div>
+
+    <section class="kpi-grid" aria-label="Impact Metrics">
+      <div class="kpi-card">
+        <div class="kpi-label">Requests Today</div>
+        <div id="kpi-today" class="kpi-value">0</div>
+        <div id="kpi-real-sim" class="kpi-sub">0 real • 0 simulated</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Suggestions Made</div>
+        <div id="kpi-suggestions" class="kpi-value">0</div>
+        <div class="kpi-sub">Top-3 side lanes within 600 m</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Parked Confirmations</div>
+        <div id="kpi-parked" class="kpi-value">0</div>
+        <div id="kpi-full-reports" class="kpi-sub">0 full reports</div>
+      </div>
+      <div class="kpi-card kpi-impact">
+        <div class="kpi-label">Main-Street Cars Avoided</div>
+        <div id="kpi-avoided" class="kpi-value">0</div>
+        <div class="kpi-sub">= driver PARKED confirmations</div>
+      </div>
+      <div class="kpi-card kpi-amber">
+        <div class="kpi-label">Avg Walk Suggested</div>
+        <div id="kpi-avg-walk" class="kpi-value">0 m</div>
+        <div id="kpi-avg-min" class="kpi-sub">~0 min walk (~80 m/min)</div>
+      </div>
+    </section>
+
+    <section class="admin-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Side-Lane Status Map</h2>
+          <div class="legend" aria-label="Map marker status legend">
+            <span class="legend-item"><i class="legend-dot" style="background:var(--free);"></i>✓ Free</span>
+            <span class="legend-item"><i class="legend-dot" style="background:var(--likely-dot);"></i>~ Likely Free</span>
+            <span class="legend-item"><i class="legend-dot" style="background:var(--full);"></i>✕ Full</span>
+            <span class="legend-item"><i class="legend-dot" style="background:var(--unknown);"></i>? Unknown</span>
+          </div>
+        </div>
+        <div class="map-toolbar">
+          <div class="filter-pills" role="group" aria-label="Focus map by area">
+            <button class="filter-pill" type="button" data-area="ALL" aria-pressed="true">All Areas</button>
+            <button class="filter-pill" type="button" data-area="Sitabuldi" aria-pressed="false">Sitabuldi</button>
+            <button class="filter-pill" type="button" data-area="Dharampeth" aria-pressed="false">Dharampeth</button>
+            <button class="filter-pill" type="button" data-area="Sadar" aria-pressed="false">Sadar</button>
+          </div>
+          <span id="visible-count" style="font-size:0.78rem;color:var(--muted);font-weight:600;">18 lanes shown</span>
+        </div>
+        <div id="map" role="application" aria-label="Interactive Nagpur side-lane parking map"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Demand Breakdown</h2>
+          <span class="badge badge-unknown" id="data-source-label">Live DB</span>
+        </div>
+        <div class="breakdown-body">
+          <div class="bar-group">
+            <h3>Requests by Area</h3>
+            <div id="area-bars"></div>
+          </div>
+          <div class="bar-group">
+            <h3>Requests by Language</h3>
+            <div id="lang-bars"></div>
+          </div>
+          <div class="bar-group">
+            <h3>Requests by Input Type</h3>
+            <div id="input-bars"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>All Seeded Side Lanes</h2>
+        <div class="table-controls">
+          <label for="lane-search" class="sr-only">Search lane name</label>
+          <input id="lane-search" type="search" placeholder="Search lane name…" />
+          <label for="status-filter" class="sr-only">Filter by status</label>
+          <select id="status-filter">
+            <option value="ALL">All statuses</option>
+            <option value="FREE">✓ Free</option>
+            <option value="LIKELY_FREE">~ Likely Free</option>
+            <option value="FULL">✕ Full</option>
+            <option value="UNKNOWN">? Unknown</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Lane Name</th>
+              <th scope="col">Area</th>
+              <th scope="col">Status</th>
+              <th scope="col">Est. Free / Cap</th>
+              <th scope="col">Last Updated</th>
+              <th scope="col">Verified</th>
+              <th scope="col">Manual Override</th>
+            </tr>
+          </thead>
+          <tbody id="lanes-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

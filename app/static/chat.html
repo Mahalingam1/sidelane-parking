@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ParkSaathi Nagpur — WhatsApp-first side-lane parking finder in English, Hindi, and Marathi." />
+  <title>ParkSaathi Nagpur — Parking Finder</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="chat-page" data-page="chat">
+  <a class="skip-link" href="#chat-input">Skip to message box</a>
+
+  <header class="chat-topbar" role="banner">
+    <a class="brand-mark" href="/chat">
+      <div class="brand-icon" aria-hidden="true">P</div>
+      <div>
+        <div class="brand-name">ParkSaathi Nagpur</div>
+        <div class="brand-sub" data-i18n="brandSub">Side-lane parking • No app install</div>
+      </div>
+    </a>
+
+    <div class="topbar-controls">
+      <div class="lang-switch" role="group" aria-label="Choose interface language">
+        <button class="lang-btn" type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button class="lang-btn" type="button" data-lang="hi" aria-pressed="false">हिंदी</button>
+        <button class="lang-btn" type="button" data-lang="mr" aria-pressed="false">मराठी</button>
+      </div>
+
+      <div class="a11y-bar" role="group" aria-label="Accessibility display options">
+        <button id="toggle-text-size" class="a11y-btn" type="button" aria-pressed="false" title="Toggle larger text">A+</button>
+        <button id="toggle-contrast" class="a11y-btn" type="button" aria-pressed="false" title="Toggle high contrast">◐</button>
+      </div>
+
+      <a class="btn btn-ghost btn-sm" href="/admin" data-i18n="adminLink">Admin Dashboard →</a>
+    </div>
+  </header>
+
+  <main class="chat-workspace" id="main-content">
+    <!-- Left Guide & Quick Access Panel -->
+    <section class="hero-panel" aria-labelledby="hero-heading">
+      <span class="hero-eyebrow" data-i18n="eyebrow">🚦 Nagpur Pilot • Zero Street Hardware</span>
+      <h1 id="hero-heading" class="hero-title" data-i18n="heroTitle">Find legal side-lane parking in seconds.</h1>
+      <p class="hero-desc" data-i18n="heroDesc">
+        Skip kerbside congestion in Sitabuldi, Dharampeth, and Sadar. Share your location, type a landmark in English, Hindi, or Marathi, or tap the mic to speak.
+      </p>
+
+      <div class="steps-list">
+        <div class="step-card">
+          <div class="step-num" aria-hidden="true">1</div>
+          <div>
+            <h3 data-i18n="step1Title">Share your spot</h3>
+            <p data-i18n="step1Desc">Use GPS pin, pick a landmark, type an area, or speak with the mic button.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num" aria-hidden="true">2</div>
+          <div>
+            <h3 data-i18n="step2Title">Walk 2–4 min to a legal lane</h3>
+            <p data-i18n="step2Desc">See top 3 nearby spots with walking time, freshness status, and one-tap Maps directions.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num" aria-hidden="true">3</div>
+          <div>
+            <h3 data-i18n="step3Title">Tap 1 or 2 to help others</h3>
+            <p data-i18n="step3Desc">Your quick confirmation keeps lanes fresh and counts one car kept off the main street.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-areas-box">
+        <div class="quick-areas-label" data-i18n="quickAreasLabel">Jump straight to a pilot area</div>
+        <div class="area-pill-grid">
+          <button class="pill-btn" type="button" data-area-query="Variety Square">📍 Sitabuldi / Variety Sq</button>
+          <button class="pill-btn" type="button" data-area-query="Dharampeth Main Road">📍 Dharampeth</button>
+          <button class="pill-btn" type="button" data-area-query="Sadar Market">📍 Sadar Market</button>
+          <button class="pill-btn" type="button" data-area-query="Law College Square">📍 Law College Sq</button>
+          <button class="pill-btn" type="button" data-area-query="Empress Mall">📍 Empress Mall</button>
+        </div>
+      </div>
+
+      <p class="disclaimer-note" data-i18n="disclaimer">
+        Demo data notice: All seeded lane coordinates and capacities are placeholders (<code>verified=false</code>) and must be verified on the ground with NMC / Nagpur Traffic Police before live rollout.
+      </p>
+    </section>
+
+    <!-- Interactive WhatsApp-like Mobile Frame -->
+    <section class="phone-shell" aria-label="ParkSaathi interactive chat">
+      <div class="chat-header">
+        <div class="chat-title-wrap">
+          <div class="chat-avatar" aria-hidden="true">
+            P
+            <span class="status-dot-live" title="Online"></span>
+          </div>
+          <div>
+            <h2 class="chat-title">ParkSaathi Nagpur</h2>
+            <p class="chat-subtitle" data-i18n="chatSubtitle">WhatsApp simulator • Tap 🔊 to hear replies</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo-toolbar">
+        <div class="demo-row">
+          <button id="geo-btn" class="btn btn-green" type="button" data-i18n="geoBtn">📍 My GPS</button>
+          <label for="landmark-select" class="sr-only">Pick a demo landmark</label>
+          <select id="landmark-select">
+            <option value="">Pick a demo landmark…</option>
+          </select>
+          <button id="demo-pin-btn" class="btn btn-primary" type="button" data-i18n="sendPinBtn">Pin</button>
+        </div>
+        <div class="sample-chips" aria-label="Sample quick queries">
+          <button class="chip" data-text="hi" type="button">hi</button>
+          <button class="chip" data-text="Variety Square" type="button">Variety Square</button>
+          <button class="chip" data-text="सीताबर्डी में पार्किंग कहाँ है?" type="button">हिंदी: सीताबर्डी</button>
+          <button class="chip" data-text="धरमपेठ जवळ पार्किंग कुठे आहे?" type="button">मराठी: धरमपेठ</button>
+          <button class="chip" data-text="सदर मार्केट" type="button">सदर मार्केट</button>
+        </div>
+      </div>
+
+      <div id="chat-messages" class="chat-messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+
+      <div id="quick-replies" class="quick-replies hidden" role="group" aria-label="Confirm parking status">
+        <button id="qr-parked" class="btn btn-green" type="button" data-i18n="qrParked">1 • I Parked ✓</button>
+        <button id="qr-full" class="btn btn-red" type="button" data-i18n="qrFull">2 • Lane Full ✕</button>
+      </div>
+
+      <form id="chat-form" class="chat-input-bar">
+        <label for="chat-input" class="sr-only">Type area, landmark, or 1/2</label>
+        <input
+          id="chat-input"
+          type="text"
+          placeholder="Type area (Sitabuldi, धरमपेठ, सदर) or 1/2…"
+          autocomplete="off"
+        />
+        <button id="mic-btn" class="icon-circle-btn mic-btn" type="button" aria-label="Speak your location" title="Voice input (Chrome/Edge)">
+          🎤
+        </button>
+        <button id="send-btn" class="icon-circle-btn" type="submit" aria-label="Send message">
+          ➤
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
